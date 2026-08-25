@@ -1,0 +1,13 @@
+{
+  "name": "support-ticket-sla",
+  "private": true,
+  "workspaces": ["api", "web"],
+  "scripts": {
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "db:logs": "docker compose logs -f db",
+    "db:migrate": "npm run prisma:migrate -w api",
+    "db:verify": "npm run db:verify -w api",
+    "test": "npm run test -w api"
+  }
+}

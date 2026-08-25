@@ -1,0 +1,109 @@
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum TicketEventType {
+  ASSIGNED
+  UNASSIGNED
+  STATUS_CHANGED
+}
+
+enum SlaStatus {
+  ON_TRACK
+  AT_RISK
+  BREACHED
+  MET
+}
+
+type TicketEvent {
+  id: ID!
+  type: TicketEventType!
+  fromValue: String
+  toValue: String
+  createdAt: String!
+  ticketId: ID!
+  actor: User!
+}
+
+type Ticket {
+  id: ID!
+  title: String!
+  description: String!
+  priority: TicketPriority!
+  status: TicketStatus!
+  createdAt: String!
+  updatedAt: String!
+  dueAt: String!
+  firstRespondedAt: String
+  resolvedAt: String
+  creator: User!
+  assignee: User
+  comments: [Comment!]!
+  events: [TicketEvent!]!
+  slaStatus: SlaStatus!
+}
+
+type TicketEdge {
+  cursor: String!
+  node: Ticket!
+}
+
+type TicketConnection {
+  edges: [TicketEdge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+input TicketFilterInput {
+  status: TicketStatus
+  priority: TicketPriority
+  assigneeId: ID
+  creatorId: ID
+  slaStatus: SlaStatus
+  search: String
+}
+
+input CreateTicketInput {
+  title: String!
+  description: String!
+  priority: TicketPriority
+}
+
+input UpdateTicketInput {
+  id: ID!
+  title: String
+  description: String
+  priority: TicketPriority
+}
+
+input AssignTicketInput {
+  ticketId: ID!
+  assigneeId: ID
+}
+
+input ChangeTicketStatusInput {
+  ticketId: ID!
+  status: TicketStatus!
+}
+
+extend type Query {
+  tickets(filter: TicketFilterInput, pagination: PaginationInput): TicketConnection!
+  ticket(id: ID!): Ticket
+}
+
+extend type Mutation {
+  createTicket(input: CreateTicketInput!): Ticket!
+  updateTicket(input: UpdateTicketInput!): Ticket!
+  assignTicket(input: AssignTicketInput!): Ticket!
+  changeTicketStatus(input: ChangeTicketStatusInput!): Ticket!
+}

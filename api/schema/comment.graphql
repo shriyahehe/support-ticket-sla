@@ -1,0 +1,16 @@
+type Comment {
+  id: ID!
+  body: String!
+  createdAt: String!
+  ticketId: ID!
+  author: User!
+}
+
+input AddCommentInput {
+  ticketId: ID!
+  body: String!
+}
+
+extend type Mutation {
+  addComment(input: AddCommentInput!): Comment!
+}

@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  AGENT
+  CUSTOMER
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum TicketEventType {
+  ASSIGNED
+  UNASSIGNED
+  STATUS_CHANGED
+}
+
+model User {
+  id              String   @id @default(cuid())
+  email           String   @unique
+  name            String
+  passwordHash    String
+  role            Role     @default(CUSTOMER)
+  createdAt       DateTime @default(now())
+  createdTickets  Ticket[] @relation("TicketCreator")
+  assignedTickets Ticket[] @relation("TicketAssignee")
+  comments        Comment[]
+  events          TicketEvent[] @relation("TicketEventActor")
+}
+
+model Ticket {
+  id               String       @id @default(cuid())
+  title            String
+  description      String
+  priority         TicketPriority @default(MEDIUM)
+  status           TicketStatus @default(OPEN)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  dueAt            DateTime
+  firstRespondedAt DateTime?
+  resolvedAt       DateTime?
+  creatorId        String
+  assigneeId       String?
+  creator          User         @relation("TicketCreator", fields: [creatorId], references: [id])
+  assignee         User?        @relation("TicketAssignee", fields: [assigneeId], references: [id])
+  comments         Comment[]
+  events           TicketEvent[]
+
+  @@index([status, priority, createdAt, id])
+  @@index([creatorId, createdAt, id])
+  @@index([assigneeId, createdAt, id])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  body      String
+  createdAt DateTime @default(now())
+  ticketId  String
+  authorId  String
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id])
+
+  @@index([ticketId, createdAt, id])
+}
+
+model TicketEvent {
+  id        String          @id @default(cuid())
+  type      TicketEventType
+  fromValue String?
+  toValue   String?
+  createdAt DateTime        @default(now())
+  ticketId  String
+  actorId   String
+  ticket    Ticket          @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  actor     User            @relation("TicketEventActor", fields: [actorId], references: [id])
+
+  @@index([ticketId, createdAt, id])
+}
